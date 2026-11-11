@@ -20,13 +20,14 @@ SOURCE_URL = f"https://data.ny.gov/resource/{SOURCE_ID}.json"
 SOURCE_METADATA_URL = f"https://data.ny.gov/api/views/{SOURCE_ID}.json"
 AGENCIES = ("Subway", "SIR", "LIRR", "MNR")
 ROOT = Path(__file__).resolve().parents[3]
-BRONZE_ROOT = ROOT / "data" / "raw" / "mta" / "monthly-ridership"
+BRONZE_ROOT = ROOT / "data" / "pilots" / "monthly_ridership" / "bronze"
 MAX_RESPONSE_BYTES = 2_000_000
 MAX_ROWS = 500
 PAGE_SIZE = 100
 
 
 def parse_month(value: str) -> datetime:
+    """Read a user month such as 2019-01; reject other date formats."""
     try:
         month = datetime.strptime(value, "%Y-%m")
     except ValueError as exc:
@@ -35,6 +36,7 @@ def parse_month(value: str) -> datetime:
 
 
 def month_range(start: datetime, end: datetime) -> list[str]:
+    """List the requested months, limited to a small pilot window."""
     if end < start:
         raise ValueError("End month must be on or after start month")
     months = []
@@ -50,12 +52,14 @@ def month_range(start: datetime, end: datetime) -> list[str]:
 
 
 def next_month(month: datetime) -> str:
+    """Return the exclusive upper bound used in the API query."""
     year = month.year + (month.month == 12)
     number = 1 if month.month == 12 else month.month + 1
     return f"{year:04d}-{number:02d}-01T00:00:00"
 
 
 def fetch_page(url: str) -> tuple[bytes, int]:
+    """Download one bounded page, retrying only temporary failures."""
     request = Request(url, headers={"User-Agent": "TransitIQ portfolio ingestion/0.1"})
     for attempt in range(3):
         try:
@@ -75,6 +79,7 @@ def fetch_page(url: str) -> tuple[bytes, int]:
 
 
 def validate_rows(rows: list[object], allowed_months: set[str], seen: set[tuple[str, str]]) -> None:
+    """Check the source fields, values, and one-row-per-service-month key."""
     for row in rows:
         if not isinstance(row, dict) or set(row) != {"month", "agency", "ridership"}:
             raise ValueError("A source row does not have exactly month, agency, ridership")
@@ -100,6 +105,7 @@ def validate_rows(rows: list[object], allowed_months: set[str], seen: set[tuple[
 
 
 def source_update_time() -> str:
+    """Read when the publisher last updated dataset rows, in UTC."""
     body, _ = fetch_page(SOURCE_METADATA_URL)
     try:
         metadata = json.loads(body)
@@ -112,10 +118,12 @@ def source_update_time() -> str:
 
 
 def ingest(start: datetime, end: datetime) -> Path:
+    """Fetch, check, and save original pages plus a traceable manifest."""
     months = month_range(start, end)
     retrieved_at = datetime.now(timezone.utc)
     run_id = retrieved_at.strftime("%Y%m%dT%H%M%SZ") + "-" + uuid4().hex[:8]
-    target = BRONZE_ROOT / f"source_id={SOURCE_ID}" / f"ingest_date={retrieved_at:%Y-%m-%d}" / f"run_id={run_id}"
+    # The local family folder is simple; the manifest retains source and dates.
+    target = BRONZE_ROOT / f"run_id={run_id}"
     target.parent.mkdir(parents=True, exist_ok=True)
 
     where = (
@@ -127,6 +135,7 @@ def ingest(start: datetime, end: datetime) -> Path:
     pages: list[dict[str, object]] = []
     raw_pages: list[bytes] = []
     offset = 0
+    # Fetch ordered pages; the same service-month must never appear twice.
     while True:
         query = urlencode({
             "$select": "month,agency,ridership",
@@ -159,6 +168,7 @@ def ingest(start: datetime, end: datetime) -> Path:
 
     publisher_updated_at = source_update_time()
 
+    # Complete the run in a temporary folder before exposing its final name.
     work = target.parent / f".partial-{run_id}"
     work.mkdir()
     for number, body in enumerate(raw_pages, start=1):
@@ -187,6 +197,7 @@ def ingest(start: datetime, end: datetime) -> Path:
 
 
 def main() -> None:
+    """Handle the optional Azure upload after the local extract succeeds."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start-month", default="2019-01")
     parser.add_argument("--end-month", default="2019-05")

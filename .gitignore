@@ -19,12 +19,13 @@ web/dist/
 *.key
 
 # Bulk or generated data
+data/pilots/
 data/raw/
 data/silver/
 data/gold/
+data/quality/
 outputs/
 *.log
-data/samples/adls_smoke_test.txt
 
 # Personal planning reference files
 TransitIQ_Complete_Project_Reference.pdf

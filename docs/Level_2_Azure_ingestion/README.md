@@ -71,7 +71,7 @@ For the exact folder, metadata, and retention rules, see [Phase 6 ADLS layout](0
 
 The first source was the official [MTA Monthly Ridership / Traffic Data](https://data.ny.gov/d/xfre-bxip), dataset ID **`xfre-bxip`**. One source row gives a published ridership **estimate** for one agency label and one month. Our selected labels were Subway, SIR, LIRR, and MNR. For this source, the published Subway grouping includes SIR, so you must not add the separate SIR row to the Subway figure.
 
-The local program is [monthly_ridership.py](../../src/transitiq/ingestion/monthly_ridership.py). It requested only January–May 2019, used ordered pages, and checked that the result had exactly one row for each selected agency-month. It also checked fields, month labels, numbers, nonnegative values, and duplicates. Five months × four labels gave **20 validated rows**. The script keeps the original response bytes; validation does not rewrite the source values.
+The local program is [monthly_ridership.py](../../sample_tests/monthly_ridership/local/monthly_ridership.py). It requested only January–May 2019, used ordered pages, and checked that the result had exactly one row for each selected agency-month. It also checked fields, month labels, numbers, nonnegative values, and duplicates. Five months × four labels gave **20 validated rows**. The script keeps the original response bytes; validation does not rewrite the source values.
 
 It wrote two files in a unique local run folder on **E:**:
 
@@ -82,12 +82,12 @@ It wrote two files in a unique local run folder on **E:**:
 
 The **source update time** and **our retrieval time** mean different things. In the verified run, MTA's row-update metadata was **October 26, 2026**, while we retrieved the sample on **November 1, 2026**. The update time tells us when the publisher last updated rows; the retrieval time tells us when *we* copied them. A SHA-256 checksum is a fingerprint of the saved bytes: it helps detect an accidental change to the response file.
 
-The upload program [upload_bronze.py](../../src/transitiq/ingestion/upload_bronze.py) checked the local file against its manifest, signed in with the **student** identity, and uploaded `response.json` followed by `manifest.json` to the private ADLS Bronze folder. We ran the same upload again: both files were reported **already present and identical**. It did not overwrite different content at that run path. Each new fetch receives a different run ID, so another fetch makes another folder.
+The upload program [upload_bronze.py](../../sample_tests/monthly_ridership/local/upload_bronze.py) checked the local file against its manifest, signed in with the **student** identity, and uploaded `response.json` followed by `manifest.json` to the private ADLS Bronze folder. We ran the same upload again: both files were reported **already present and identical**. It did not overwrite different content at that run path. Each new fetch receives a different run ID, so another fetch makes another folder.
 
 The combined command for this bounded example is:
 
 ```powershell
-& 'E:\TransitIQ\.venv\Scripts\python.exe' 'E:\TransitIQ\src\transitiq\ingestion\monthly_ridership.py' --start-month 2019-01 --end-month 2019-05 --upload
+& 'E:\TransitIQ\.venv\Scripts\python.exe' 'E:\TransitIQ\sample_tests\monthly_ridership\local\monthly_ridership.py' --start-month 2019-01 --end-month 2019-05 --upload
 ```
 
 That command ran successfully and uploaded 20 rows. Its verified Python run ID was `20261101T162309Z-410100b3`. The sample and Python environment stayed under `E:\TransitIQ`; the cloud copy stayed in ADLS. Windows and already-installed tools can still use some C: settings or temporary space, so **E: workspace** does not mean literally zero C: activity.

@@ -1,6 +1,6 @@
 # TransitIQ — Phase 4 metrics and data model
 
-**Status (2026-10-31): Phase 4 in progress.** This file records the data rules supported by our checks so far and the next checks we have planned. A proposed rule is not a finished pipeline or published chart.
+**Status (2026-11-11): Phase 4 research retained; alert delivery plan updated.** This file records the data rules supported by our checks so far. The archived-alert model below is research for a possible later phase. The first alert feature is a planned GTFS-Realtime snapshot, not a finished pipeline or published chart.
 
 ## Read this first
 
@@ -13,7 +13,8 @@ The [tab-wise source plan](02_data_sources_by_tab.md) says **which sources we in
 | Monthly ridership | [MTA Monthly Ridership / Traffic](https://data.ny.gov/d/xfre-bxip) | Tabs 2 and 3 | Initial checks done; one estimate per service-month. |
 | Daily ridership | [MTA Daily Ridership and Traffic](https://data.ny.gov/d/sayj-mze2) | Tabs 2 and 3 | Initial checks done; blank counts remain missing. |
 | Hourly Subway/SIR entries | [2017–2019](https://data.ny.gov/d/t69i-h2me), [2020–2024](https://data.ny.gov/d/wujg-7c2s), [2025 onward](https://data.ny.gov/d/5wq4-mkjj) | Tabs 2 and 4; conditional Tab 1 use; selected Tab 3 highlights; later ML | Small checks done; full-period coverage and category checks remain. |
-| Service alerts | [2012–2020](https://data.ny.gov/d/3h5b-5ktz), [April 2020 onward](https://data.ny.gov/d/7kct-peq7) | Tab 1 and conditional Tab 3 card | Small checks done; event grouping and duration remain conditional. |
+| Current service alerts | [MTA GTFS-Realtime Service Alerts](https://www.mta.info/developers) | Tab 1 and a Tab 3 status/link | Selected as first alert feature; fetch, Protocol Buffers decoding, service mapping, hosted snapshot and freshness checks are not built. |
+| Archived service alerts | [2012–2020](https://data.ny.gov/d/3h5b-5ktz), [April 2020 onward](https://data.ny.gov/d/7kct-peq7) | Possible later historical analysis | Small checks done; event grouping and duration remain conditional. Outside the first dashboard. |
 | Reliability, on-time and Subway customer-journey performance | Four service OTP sources, Metro-North Service Reliability and Subway Customer Journey-Focused Metrics, listed below | Tabs 1 and 3 | **Initial family checks complete.** Small samples checked from all six sources; Metro-North Service Reliability has a documented August 2026 conflict. Wider pipeline checks and some units remain. |
 | LIRR occupancy | [Trip-level](https://data.ny.gov/d/73th-g5ad), [stop-level](https://data.ny.gov/d/hb2b-cimm) | Tab 2 and selected Tab 3 highlights | **Initial family checks complete.** Trip/stop samples, ranges, field meanings and one join checked; pipeline quality checks remain. |
 | Railroad fare policy and tables | [Fare policy](https://www.mta.info/fares-tolls/lirr-metro-north) and dated tables listed in the source plan | Tab 4 | **Initial checks complete for selected LIRR and Metro-North examples.** Version, coverage, special-ticket and recommendation checks remain before publication. |
@@ -187,6 +188,16 @@ The [2020–2024 hourly release](https://data.ny.gov/d/wujg-7c2s), dataset ID `w
 
 ## Service-alert sources
 
+### First alert feature: GTFS-Realtime snapshot
+
+The [MTA developer page](https://www.mta.info/developers) lists current and upcoming service alerts in GTFS-Realtime format and links the service-alert Protocol Buffers extension. **No TransitIQ fetcher, decoder, scheduled job, hosted snapshot or website panel has been implemented yet.** The planned job reads the feed server-side, preserves the raw response and retrieval time, validates that it decodes, maps only verified service/route identifiers, and publishes a bounded snapshot from our hosting. The website displays notice text, affected supported service, feed/capture time and a stale or unavailable state. No snapshot is a historical disruption series, and an empty or failed fetch is not evidence of zero alerts.
+
+Before launch, verify the feed's actual fields and update behavior, service mapping including SIR, retry and failure handling, job frequency, hosting cost and freshness display. The [MTA feed terms](https://www.mta.info/developers/terms-and-conditions) require visitors to obtain the data from our hosting rather than MTA directly, and a notice if displayed real-time data lags the MTA data by more than one minute. Do not imply MTA endorsement or guaranteed accuracy or timeliness.
+
+### Archived-alert research, deferred beyond the first dashboard
+
+The following checks remain useful if a later historical feature is approved. They do not define a first-dashboard alert trend, disruption total or processing job.
+
 | Archive | What one row means | Subway label | Candidate grouping | Current limit |
 | --- | --- | --- | --- | --- |
 | [2012–March 2020](https://data.ny.gov/d/3h5b-5ktz) | One archived alert record; repeated `status_id` values can have different text | `Subway` | `(agency, status_id)` for an **alert thread** | No revision number; checked repeated rows share one timestamp |
@@ -216,7 +227,7 @@ The [2012–March 2020 alert archive](https://data.ny.gov/d/3h5b-5ktz), dataset 
 
 A grouped April 2019 Subway query found the top five `status_id` values repeated **13, 12, 11, 10 and 9** times. For each of those five groups, `min(date)` equalled `max(date)` despite the repeated rows. A compact comparison of the **13 rows** under `status_id=2DEF6C6A-8C8F-46F1-AF8E-F879553C06D2` found **1 distinct date, 2 statuses, 1 affected value, 2 headers and 12 distinct nonblank descriptions**. The rows therefore contain different content despite their shared ID and timestamp. This supports treating `status_id` as a candidate **alert-thread identifier**, not as a row identifier. Since `date` does not sequence these content changes, their order and duration remain unknown. The 13 rows are not 13 disruptions, and one thread is not yet proven to equal one disruption.
 
-### Alert-family metric rules for the first dashboard
+### Archived alert-family metric rules for a possible later phase
 
 | Output | Phase 4 rule |
 | --- | --- |
@@ -228,7 +239,7 @@ A grouped April 2019 Subway query found the top five `status_id` values repeated
 | Cause and duration | Conditional. Text mentions may support a reviewed classification, but are not a structured cause field. Neither source currently provides a verified incident end time from the examples checked. |
 | SIR disruptions | Unsupported until SIR representation in the alert sources is verified. Absence of a separate SIR agency label is not a zero count. |
 
-For the **first dashboard**, the defensible fallback is a chart explicitly labelled **published alert records** with source coverage shown. A distinct-disruption KPI remains conditional on broader event validation. In Bronze retain every raw source row; in Silver map agency labels by release and build candidate thread/event-to-revision relationships; in Gold publish only metrics whose labels match the evidence.
+For the **first dashboard**, use the planned GTFS-Realtime latest-alerts snapshot described above, subject to its launch checks. Do not publish an archived-alert chart, alert-record fallback or distinct-disruption KPI. If historical alert analysis is later approved, retain every raw source row in Bronze, map agency labels by release in Silver, and publish only evidence-backed metrics in Gold.
 
 ## Reliability, on-time and Subway customer-journey performance — initial model and checks
 
