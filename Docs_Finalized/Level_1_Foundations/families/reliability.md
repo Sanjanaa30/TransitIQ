@@ -1,0 +1,14 @@
+# Reliability and Subway customer journeys
+
+These sources publish **different measures**. Use each source's own name, grain, numerator, denominator, and reporting period. Do not construct one universal “reliability score” by averaging them.
+
+| Service and source | Grain and measure | Checked finding | Display rule |
+| --- | --- | --- | --- |
+| [Subway Terminal On-Time Performance (`f6rf-2a3t`)](https://data.ny.gov/d/f6rf-2a3t) | Line, month, day type; share of trains on time at terminals | Six April 2019 rows covered lines 1–3 and two day types; source range check found 5,227 rows from January 2015–September 2026 | Label **terminal** OTP; check month and line coverage before charting |
+| [SIR On-Time Performance (`fccm-griq`)](https://data.ny.gov/d/fccm-griq) | Month and time group; published on-time fraction | April 2019 showed `7-Day`, `Weekday`, `Weekend`, `AM Rush`, `PM Rush`; range check found 1,245 rows from January 2006–September 2026 | Rush rows overlap weekday; do not add time groups. Name whether ferry-related holds are included |
+| [LIRR On-Time Performance (`6kq9-5ikh`)](https://data.ny.gov/d/6kq9-5ikh) | Month and branch/system label; published on-time fraction | April 2019 `System Total` was 95.3% and Babylon 95.8%; range check found 1,737 rows from January 2015–September 2026 | Use the published system row for a system card; do not average branches to invent a system result |
+| [Metro-North On-Time Performance (`83hw-i6xw`)](https://data.ny.gov/d/83hw-i6xw) | Month and line/territory | January 2020 included five named lines plus East-of-Hudson and West-of-Hudson summaries; range check found 567 rows from January 2020–September 2026 | No single networkwide total was present in that month; show a named territory |
+| [Subway Customer Journey-Focused Metrics (`r7qk-6tcy`)](https://data.ny.gov/d/r7qk-6tcy) | Line, month, peak/off-peak; estimated rider-journey performance and extra time | Six April 2019 rows for lines 1–3 were checked; the journey fraction matched `1 − over-five-minutes share` in those rows | Keep separate from terminal OTP; label extra platform/train time in minutes. Wait Assessment is not a listed field |
+| [Metro-North Service Reliability (`sguy-yhj4`)](https://data.ny.gov/d/sguy-yhj4) | Territory-month late-train counts and delay detail | January 2020–July 2026 had one dated row per territory-month in the check; August 2026 had conflicting East and West rows | Withhold unresolved August 2026 values. Late trains are not alert incidents; do not guess an unstated average-delay unit |
+
+The observations above are dated source checks, not completed AWS history. Before publication, verify all keys, missing fields, source revisions, and month-by-month coverage. A metric card must state its exact time group and publisher definition. The AWS ingestion and quality reports for these releases are pending.

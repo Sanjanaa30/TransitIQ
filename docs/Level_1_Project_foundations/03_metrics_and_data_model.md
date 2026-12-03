@@ -36,7 +36,7 @@ One source row represents one published **agency's ridership estimate for one mo
 | `agency` | The MTA service label | Text |
 | `ridership` | Published monthly ridership estimate | Decimal number; preserve fractional values |
 
-The expected unique key is **`agency + month`**. Our checked snapshot has one row per month for Subway, SIR, LIRR and MNR from January 2019 through August 2026: 368 rows in total. That row count describes **data coverage**, not the number of riders.
+The expected unique key is **`agency + month`**. The November 2026 Bronze and Silver backfill has one row per month for Subway, SIR, LIRR and MNR from January 2019 through September 2026: 372 rows in total. That row count describes **data coverage**, not the number of riders.
 
 ### Service and month labels
 
@@ -82,7 +82,7 @@ erDiagram
 | Ridership for a selected period | Sum `ridership` for **one** service over the selected published months | Show service, selected months, source and data-through date. |
 | Year-over-year change | Current-period ridership minus prior-year ridership | Compare the **same months** and the same service definition. Show the absolute difference. |
 | Year-over-year growth % | `(current-period ridership - prior-year ridership) / prior-year ridership × 100` | Calculate only when all matching months exist and the prior-year value is greater than zero. |
-| Recovery vs. 2019 % | `selected-period ridership / ridership for the same months in 2019 × 100` | For January–August 2026, compare with **January–August 2019**, not all of 2019. Require every matching month and a 2019 denominator greater than zero. |
+| Recovery vs. 2019 % | selected-period ridership / ridership for the same months in 2019 times 100 | For January-September 2026, compare with January-September 2019, not all of 2019. Require every matching month and a 2019 denominator greater than zero. |
 
 These monthly rows cannot tell us the busiest **day, hour, station or line**. Those questions need other sources.
 

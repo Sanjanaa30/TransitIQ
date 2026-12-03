@@ -1,3 +1,0 @@
-# Installed into E:\TransitIQ\.venv for the Phase 7 ADLS upload.
-azure-identity==1.27.0
-azure-storage-file-datalake==12.26.1

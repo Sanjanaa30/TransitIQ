@@ -1,0 +1,5 @@
+# Install into the project's virtual environment for the AWS monthly pipeline.
+boto3[crt]>=1.41,<2
+pyarrow>=18,<30
+pypdf>=6,<7
+pdfplumber>=0.11,<1
