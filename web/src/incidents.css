@@ -1,4 +1,4 @@
-.incidents-page{min-height:70vh;background:#f4f8fb;color:#173e5d}
+.incidents-page{min-height:70vh;background:transparent;color:#173e5d}
 .incidents-hero{padding:58px max(24px,calc((100vw - 1320px)/2));background:linear-gradient(120deg,#e9f4fb,#f8fbfd);border-bottom:1px solid #d4e5ee}
 .incidents-hero h1{max-width:850px;margin:12px 0;color:#113d63;font-size:clamp(36px,4vw,58px);line-height:1.08;letter-spacing:-2px}
 .incidents-hero p{max-width:750px;margin:0;color:#4f7086;font-size:17px;line-height:1.6}

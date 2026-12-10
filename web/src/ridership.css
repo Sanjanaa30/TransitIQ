@@ -1,4 +1,4 @@
-.ride-page{background:#f5f8fb;color:#173d5b}
+.ride-page{background:transparent;color:#173d5b}
 .ride-hero{position:relative;background:radial-gradient(circle at 84% 18%,#d6eaf4 0,transparent 29%),linear-gradient(125deg,#eaf3f8,#f7fbfd 72%);border-bottom:1px solid #d5e4ed}
 .ride-hero-inner{max-width:1372px;margin:auto;padding:72px 26px 77px}.ride-hero-inner>div{max-width:760px}
 .ride-hero h1{max-width:710px;margin:14px 0 17px;color:#143f67;font-size:clamp(44px,4.8vw,69px);letter-spacing:-2.9px;line-height:1.08}
