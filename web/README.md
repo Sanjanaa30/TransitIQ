@@ -1,9 +1,16 @@
 # TransitIQ website
 
+**Status December 10, 2026:** Built locally and awaiting first deployment.
+The React, TypeScript, and Vite site has Home, Ridership, Service alerts,
+Service overview, and Fares pages. See the [root README](../README.md)
+for the whole project and the
+[Vercel deployment guide](../Docs_Finalized/DEPLOYMENT_VERCEL.md)
+for the first release.
+
 The Home page is a React + TypeScript + Vite application. The four monthly cards
 read `public/data/home.json`, now connected to the same approved monthly Gold
-version as the Ridership page. The alert indicator stays unavailable until a
-recent, verified alert snapshot is connected.
+version as the Ridership page. The current alert indicator calls the MTA feed
+from the browser and shows unavailable when that check fails.
 The Home page has a nearby station map and searchable list. It reads 445
 Subway and Staten Island Railway complexes from the public
 [MTA stations and complexes dataset](https://data.ny.gov/d/5f5g-n3cz).
@@ -13,11 +20,14 @@ Map tiles come from OpenStreetMap and show their attribution. Distances in the
 list are straight-line estimates. This feature does not include LIRR or
 Metro-North stations, directions, or live arrivals.
 
-The separate `/ridership` page has service filters and checked views for
-monthly trends, matching 2019 months, daily calendar values, and valid-day
-weekday/weekend averages. It reads `public/data/ridership.json`, exported
-from the approved monthly and daily Gold versions. If that file is absent or
-unapproved, the page shows a pending state rather than sample figures.
+The `/ridership` page has monthly and daily history, Subway complex-hour
+usage, LIRR occupancy, historical ML checks, and a dated experimental
+CatBoost preview. `/service-overview` has reliability analysis and an
+experimental SIR forecast. `/fares` has fare activity and one fixed
+LIRR fare-table example. `/service-alerts` shows current train notices
+and Subway arrivals from browser-requested MTA feeds. The AI assistant
+is not implemented. All `public/data` JSON is public, dated, and does
+not refresh merely because the site is built or deployed.
 
 TransitIQ is an independent project and is not an official MTA service.
 The header uses the [MTA logo](https://commons.wikimedia.org/wiki/File:MTA_NYC_logo.svg).
@@ -40,7 +50,8 @@ npm.cmd run dev
 ```
 
 Open the local URL printed by Vite. `npm.cmd run build` checks TypeScript and
-creates the deployable `dist` folder. Vercel's project root will be `web`.
+creates the deployable `dist` folder. Vercel's project root is `web`.
+`vercel.json` rewrites the four page URLs to the app entry point.
 
 ## Connect approved monthly data
 

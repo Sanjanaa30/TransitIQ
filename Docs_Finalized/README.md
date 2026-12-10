@@ -1,46 +1,32 @@
-# TransitIQ: reviewed project guide
+# TransitIQ interview guide
 
-**As of December 5, 2026.** This guide records what TransitIQ is trying to answer, what source checks established, and what remains on AWS. Monthly and daily ridership are approved in Athena; selected hourly, reliability, occupancy, and reference histories are also loaded. A fixed LIRR fare-table example is approved, while broader railroad fare quotes remain an internal draft. Live feeds are manual snapshots. See [Level 5](Level_5_Operations/README.md) for exact coverage. A source can change after the date it was checked.
+Start here if you need to explain the project to someone new. These notes describe the implementation and recorded results as of **December 10, 2026**. They use plain language first, then the technical detail an interviewer may ask for. The website is built locally and has not been deployed.
+
+## The 30-second answer
+
+TransitIQ is an independent analytics website for New York transit. I collected selected public MTA data, checked it, stored reproducible versions in AWS, and turned it into interactive views for ridership, service performance, fares, alerts, and station usage. I also tested forecasting models for Subway station entries and SIR on-time performance. The main lesson was to keep each number tied to its source, unit, date, and limitations; attractive charts are useful only when the underlying comparison is valid.
 
 ## Read in this order
 
-| Level | Guide | What it answers | Status |
-| --- | --- | --- | --- |
-| 1 | [Scope and source families](Level_1_Foundations/README.md) | What are we building, and what does each source actually measure? | Scope agreed; many source checks recorded |
-| 2 | [AWS ingestion](Level_2_AWS_Ingestion/README.md) | How will source responses reach S3 safely? | Monthly, daily, selected hourly, reliability, occupancy, fares, and references loaded |
-| 3 | [Cleaning, quality, SQL, and outputs](Level_3_Processing_and_SQL/README.md) | How will raw data become trustworthy answers? | Approved outputs exist for selected families and one fixed LIRR fare example; broader fare quotes remain internal |
-| 4 | [Dashboard questions and visuals](Level_4_Dashboard/README.md) | What will visitors see on each page? | Design planned; website pending |
-| 5 | [Backfill and operations](Level_5_Operations/README.md) | How will we load history, refresh data, and recover? | Selected history loaded; controlled ridership refresh works; live scheduling pending |
-| 7 | [Simple ML summary](Level_7_Forecasting/SIMPLE_SUMMARY.md) · [Detailed notes](Level_7_Forecasting/README.md) | What usage can we predict, and which stations have similar patterns? | CatBoost chosen for the next forecast; 330-station local preview and named usage groups for 316 stations in S3 Gold; dashboard release pending |
+1. [Project and questions](01_PROJECT_AND_QUESTIONS.md) — what problem the site solves and what each page answers.
+2. [Data and pipeline](02_DATA_AND_PIPELINE.md) — sources, AWS flow, and quality checks.
+3. [Dashboard and results](03_DASHBOARD_AND_RESULTS.md) — what is actually visible and how to interpret it.
+4. [Machine learning](04_MACHINE_LEARNING.md) — what was trained, how it was tested, and the real scores.
+5. [Interview practice](05_INTERVIEW_QA.md) — short answers you can say aloud.
 
-## Source family guide
+The [Vercel deployment guide](DEPLOYMENT_VERCEL.md) is a separate practical checklist. Code and full project setup are in the [root README](../README.md). Earlier research and proposals remain in the repository's docs folder, but this guide is the concise account of the implemented project.
 
-| Family | Detailed findings | Primary use |
-| --- | --- | --- |
-| Monthly ridership | [Monthly](Level_1_Foundations/families/monthly_ridership.md) | Service-month trends and matched-period comparisons |
-| Daily ridership | [Daily](Level_1_Foundations/families/daily_ridership.md) | Daily patterns, valid-day averages, coverage |
-| Hourly fare entries | [Hourly](Level_1_Foundations/families/hourly_entries.md) | Station-complex hours, fare mix, later forecast |
-| Current alerts | [Alerts](Level_1_Foundations/families/current_alerts.md) | Current and upcoming service notices |
-| Reliability and journeys | [Reliability](Level_1_Foundations/families/reliability.md) | Source-specific punctuality and rider experience |
-| Occupancy, fares, references | [Other families](Level_1_Foundations/families/occupancy_fares_references.md) | LIRR onboard load, railroad prices, maps and joins |
+## Words to know
 
-## How to read a result
+| Word | Meaning here |
+| --- | --- |
+| Source data | Public MTA records, with their own reporting dates and definitions. |
+| Bronze | A saved source response plus a manifest saying what was fetched. |
+| Silver | Cleaned, typed records, often stored as compact Parquet. |
+| Gold | Checked, versioned results ready to answer a specific question. |
+| Website export | Small JSON files copied from reviewed results into the React site. |
+| Station complex | A connected Subway station area. One complex can serve several lines. |
+| Estimate | A modeled or published approximation; it is not a count of unique people. |
+| Backtest | A prediction of past periods using only information available before each period, followed by comparison with what was later observed. |
 
-- **Source observation:** Someone inspected the public source or a bounded extract on the stated date. Check each family's Level 5 entry to see which periods were actually saved in S3.
-- **Confirmed AWS setup:** The service or control exists in this account, as reported by the user.
-- **Planned:** A design or task that has not been implemented on AWS.
-- **Conditional:** Display only after its source, definition, coverage, and quality check pass.
-
-Every published number must carry its unit, source, covered dates, update or retrieval time, and any missing-data warning. One source row is not necessarily one rider. Missing values stay missing. Summaries of the same observations are never added together.
-
-## Target flow
-
-```text
-Official public source
-  -> bounded collection -> S3 Bronze (response and manifest)
-  -> Python cleaning and quality checks -> S3 Silver (Parquet)
-  -> Athena SQL and approved calculations -> versioned S3 Gold
-  -> dashboard files and, later, cited AI answers
-```
-
-The hourly forecast is a later model built from checked hourly history. Current alerts use a separate snapshot. Schedules remain off until the dashboard and costs have been checked.
+**One rule throughout:** a missing value is not zero, and a saved snapshot is not live data.

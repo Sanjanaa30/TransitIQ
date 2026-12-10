@@ -1,3 +1,8 @@
 {
-  "rewrites": [{ "source": "/ridership", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/ridership", "destination": "/index.html" },
+    { "source": "/service-alerts", "destination": "/index.html" },
+    { "source": "/service-overview", "destination": "/index.html" },
+    { "source": "/fares", "destination": "/index.html" }
+  ]
 }
