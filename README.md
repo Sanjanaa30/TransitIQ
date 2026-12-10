@@ -2,6 +2,8 @@
 
 TransitIQ is an independent New York transit analytics and data engineering portfolio project. It turns selected public MTA records into checked dashboards for Subway, Staten Island Railway (SIR), Long Island Rail Road (LIRR), and Metro-North. It is **not an official MTA service**.
 
+**Live website:** [transit-iq-chi.vercel.app](https://transit-iq-chi.vercel.app/)
+
 ## What you can explore
 
 | Page | Current feature | Important boundary |
@@ -25,7 +27,7 @@ Public MTA sources
   → Vite website build
 ```
 
-Visitors read prepared website files for historical charts; opening a chart does not run Athena. The live alert and Subway arrival views are different: the current frontend requests MTA feeds from the visitor's browser. Before public launch, verify those requests and the displayed freshness states on the deployed domain. A server-hosted refresh path is still a separate operations task. See [data and pipeline](Docs_Finalized/02_DATA_AND_PIPELINE.md).
+Visitors read prepared website files for historical charts; opening a chart does not run Athena. The live alert and Subway arrival views are different: the current frontend requests MTA feeds from the visitor's browser. Their behavior and freshness states on the deployed domain should be checked separately. A server-hosted refresh path is still a separate operations task. See [data and pipeline](Docs_Finalized/02_DATA_AND_PIPELINE.md).
 
 The four data layers have distinct roles:
 
@@ -49,7 +51,7 @@ The four data layers have distinct roles:
 | Subway forecast ML | Historical CatBoost testing had 12.78% weighted absolute percentage error versus 13.54% for a simple baseline across 3,046,012 matched test hours. A 330-complex CatBoost preview is a dated local demonstration, not a live published forecast. |
 | Station grouping ML | Two historical usage-pattern groups for 316 eligible Subway complexes were checked and saved. Grouping describes hourly shape, not station size or future ridership. |
 | AI assistant | Planned to answer from approved Gold results and cited source material. It is not part of the current website. |
-| Deployment and schedules | Website deployment is next. Regular alert/arrival and forecast publication schedules are not enabled. |
+| Deployment and schedules | The website is deployed on Vercel. Regular alert/arrival and forecast publication schedules are not enabled. |
 
 These are the latest **recorded checks**, not a claim that source files or live feeds are current today. Exact versions, coverage, limitations, and refresh procedures live in [Docs_Finalized](Docs_Finalized/README.md).
 
@@ -96,9 +98,9 @@ python -m venv .venv
 
 The AWS scripts use the named `transitiq` profile and `us-east-1`. Keep credentials in your local AWS configuration; do not put them in Git or a Vite environment variable.
 
-## Deploy the first public version
+## Website deployment
 
-**Chosen host:** Vercel for the static React/Vite website. Connect the GitHub repository and configure **Root Directory `web`**, **Build Command `npm run build`**, and **Output Directory `dist`**. [web/vercel.json](web/vercel.json) rewrites the four page URLs to the app entry point.
+The static React/Vite website is hosted at [transit-iq-chi.vercel.app](https://transit-iq-chi.vercel.app/). The Vercel project uses **Root Directory `web`**, **Build Command `npm run build`**, and **Output Directory `dist`**. [web/vercel.json](web/vercel.json) rewrites the four page URLs to the app entry point. A deployment serves the committed historical JSON exports; it does not refresh them.
 
 ## Interpretation and operating rules
 

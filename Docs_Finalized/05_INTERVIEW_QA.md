@@ -48,7 +48,7 @@ It found two broad daily timing patterns among 316 Subway complexes with enough 
 
 ### What would you improve next?
 
-I would deploy the reviewed site, test browser feed behavior on its public URL, automate a checked refresh of historical exports, and evaluate fresher CatBoost forecasts by station and holiday. I would only add a public AI answer feature after it could cite approved data and distinguish unavailable results from facts.
+I would test browser feed behavior on the deployed site, automate a checked refresh of historical exports, and evaluate fresher CatBoost forecasts by station and holiday. I would only add a public AI answer feature after it could cite approved data and distinguish unavailable results from facts.
 
 ## A one-minute project story
 

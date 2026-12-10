@@ -1,6 +1,6 @@
 # TransitIQ interview guide
 
-Start here if you need to explain the project to someone new. These notes describe the implementation and recorded results as of **December 10, 2026**. They use plain language first, then the technical detail an interviewer may ask for. The website is built locally and has not been deployed.
+Start here if you need to explain the project to someone new. These notes describe the implementation and recorded results as of **December 10, 2026**. They use plain language first, then the technical detail an interviewer may ask for. The website is deployed at [transit-iq-chi.vercel.app](https://transit-iq-chi.vercel.app/).
 
 ## The 30-second answer
 

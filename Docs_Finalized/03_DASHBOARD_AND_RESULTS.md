@@ -1,6 +1,6 @@
 # 3. What the website shows
 
-The frontend uses **React, TypeScript, and Vite**. It is built locally and awaits its first deployment. The historical charts use reviewed JSON in [web/public/data](../web/public/data). Opening a page does not rerun the data pipeline.
+The frontend uses **React, TypeScript, and Vite**. It is deployed at [transit-iq-chi.vercel.app](https://transit-iq-chi.vercel.app/). The historical charts use reviewed JSON in [web/public/data](../web/public/data). Opening a page does not rerun the data pipeline.
 
 ## Home
 

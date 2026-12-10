@@ -21,39 +21,115 @@ export function PaymentAtlas({ history, current, choose }: { history: Monthly[];
   const first = history[0]
   const currentShare = omny(current)
   return <section className="fare-card fa-atlas">
-    <div className="fa-heading"><div><span className="fare-eyebrow">01 / PAYMENT TRANSITION</span><h3>When did OMNY become the main way entries were recorded?</h3><p>Each tile is a reporting month. Darker blue means a higher OMNY share. Select a month to inspect its actual entry estimates.</p></div><div className="fa-highlight"><span>SELECTED MONTH</span><strong>{currentShare.toFixed(1)}%</strong><small>OMNY · {monthLabel(current.month)}</small></div></div>
+    <div className="fa-heading"><div><span className="fare-eyebrow">01 / PAYMENT TRANSITION</span><h3>How did OMNY use change each month?</h3><p>Each tile is a reporting month. Darker blue means a higher OMNY share. Select a month to inspect its actual entry estimates.</p></div><div className="fa-highlight"><span>SELECTED MONTH</span><strong>{currentShare.toFixed(1)}%</strong><small>OMNY · {monthLabel(current.month)}</small></div></div>
     <div className="fa-atlas-body"><div className="fa-grid" role="group" aria-label="Monthly OMNY adoption grid"><div className="fa-grid-months"><span/>{Array.from({ length: 12 }, (_, index) => <span key={index}>{new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2025, index, 1)))}</span>)}</div>{years.map(year => <div className="fa-grid-year" key={year}><strong>{year}</strong>{Array.from({ length: 12 }, (_, index) => { const month = `${year}-${String(index + 1).padStart(2, '0')}`; const row = history.find(item => item.month === month); if (!row) return <span className="fa-empty" key={month}/>; const value = omny(row); return <button type="button" key={month} className={month === current.month ? 'fa-tile selected' : 'fa-tile'} style={{ background: color(value), color: value > 58 ? '#fff' : '#103f60' }} onClick={() => choose(month)} aria-pressed={month === current.month} aria-label={`${monthLabel(month)}: ${value.toFixed(1)}% OMNY`} title={`${monthLabel(month)} · ${value.toFixed(1)}% OMNY`}>{tileLabel(value)}<span>%</span></button> })}</div>)}</div>
       <aside className="fa-month-detail"><span className="fa-detail-eyebrow">{monthLabel(current.month)} · ESTIMATED FARE ENTRIES</span><strong className="fa-total">{count(current.entryEstimate)}</strong><div className="fa-meter" aria-label={`OMNY ${currentShare.toFixed(1)} percent, MetroCard ${(100 - currentShare).toFixed(1)} percent`}><i style={{ width: `${currentShare}%` }}/></div><div className="fa-payment-row"><span><i className="fa-swatch omny"/>OMNY</span><strong>{count(payment(current, 'omny'))}</strong><em>{currentShare.toFixed(1)}%</em></div><div className="fa-payment-row"><span><i className="fa-swatch metro"/>MetroCard</span><strong>{count(payment(current, 'metrocard'))}</strong><em>{(100 - currentShare).toFixed(1)}%</em></div><p>{formatPoints(currentShare - omny(first))} in OMNY share since {monthLabel(first.month)}. These are entries, not individual riders.</p></aside>
     </div><div className="fa-scale"><span>Lower OMNY share</span><i/><span>Higher OMNY share</span></div>
   </section>
 }
 
-export function ServiceGapAtlas({ rows, selectedMonth, choose }: { rows: Monthly[]; selectedMonth: string; choose: (month: string) => void }) {
+export function ServiceGapAtlas({ rows, selectedMonth }: { rows: Monthly[]; selectedMonth: string }) {
   const months = [...new Set(rows.map(row => row.month))].sort()
-  const pairs = months.map(month => ({ month, subway: rows.find(row => row.month === month && row.service === 'subway'), sir: rows.find(row => row.month === month && row.service === 'sir') })).filter((pair): pair is { month: string; subway: Monthly; sir: Monthly } => !!pair.subway && !!pair.sir)
+  const pairs = months.map(month => ({
+    month,
+    subway: rows.find(row => row.month === month && row.service === 'subway'),
+    sir: rows.find(row => row.month === month && row.service === 'sir'),
+  })).filter((pair): pair is { month: string; subway: Monthly; sir: Monthly } => !!pair.subway && !!pair.sir)
+  const first = pairs[0]
   const current = pairs.find(pair => pair.month === selectedMonth) ?? pairs.at(-1)
-  if (!current) return null
+  if (!first || !current) return null
+
+  const firstGap = omny(first.subway) - omny(first.sir)
   const selectedGap = omny(current.subway) - omny(current.sir)
-  const maxGap = Math.max(5, Math.ceil(Math.max(...pairs.map(pair => Math.abs(omny(pair.subway) - omny(pair.sir)))) / 5) * 5)
-  return <section className="fare-card fa-gap"><div className="fa-heading"><div><span className="fare-eyebrow">02 / SUBWAY AND SIR</span><h3>Which service adopted OMNY faster?</h3><p>Every mark shows the difference between the two services for one month. The center line means equal OMNY shares.</p></div><div className="fa-highlight"><span>{monthLabel(current.month)} GAP</span><strong>{Math.abs(selectedGap).toFixed(1)}<small> points</small></strong><small>{Math.abs(selectedGap) < .05 ? 'Nearly equal' : selectedGap > 0 ? 'Subway ahead' : 'SIR ahead'}</small></div></div>
-    <div className="fa-diverge-key"><span>← SIR ahead</span><span>Equal share</span><span>Subway ahead →</span></div><div className="fa-diverge" role="group" aria-label="Monthly Subway versus SIR OMNY adoption gap">{pairs.map(pair => { const gap = omny(pair.subway) - omny(pair.sir); const width = Math.abs(gap) / maxGap * 48; return <button type="button" key={pair.month} className={pair.month === current.month ? 'fa-diverge-row selected' : 'fa-diverge-row'} onClick={() => choose(pair.month)} aria-label={`${monthLabel(pair.month)}: ${Math.abs(gap).toFixed(1)} percentage points, ${gap >= 0 ? 'Subway' : 'SIR'} ahead`} aria-pressed={pair.month === current.month}><span>{monthLabel(pair.month)}</span><div className="fa-diverge-track"><i className={gap < 0 ? 'sir' : 'subway'} style={{ width: `${width}%`, left: gap < 0 ? `${50 - width}%` : '50%' }}/><b/></div><strong>{gap > 0 ? '+' : ''}{gap.toFixed(1)}</strong></button> })}</div><div className="fa-gap-readout"><div><span>SUBWAY OMNY SHARE</span><strong>{omny(current.subway).toFixed(1)}%</strong></div><div><span>SIR OMNY SHARE</span><strong>{omny(current.sir).toFixed(1)}%</strong></div><p>Shares allow comparison even though the services have very different entry totals.</p></div>
+  const gapSize = Math.abs(selectedGap)
+  const gapText = gapSize < 1 ? gapSize.toFixed(2) : gapSize.toFixed(1)
+  const changeInGap = Math.abs(firstGap) - gapSize
+  const explanation = current.month === first.month
+    ? 'This is the first month in the saved fare history.'
+    : changeInGap > 0.05
+      ? 'Their OMNY shares are ' + changeInGap.toFixed(1) + ' percentage points closer than in ' + monthLabel(first.month) + '.'
+      : changeInGap < -0.05
+        ? 'Their OMNY shares are ' + Math.abs(changeInGap).toFixed(1) + ' percentage points further apart than in ' + monthLabel(first.month) + '.'
+        : 'The difference between their shares is about the same as in ' + monthLabel(first.month) + '.'
+
+  return <section className="fare-card fa-gap">
+    <div className="fa-heading">
+      <div>
+        <span className="fare-eyebrow">02 / SUBWAY AND SIR</span>
+        <h3>How did OMNY use compare between Subway and SIR?</h3>
+        <p>For each service, the bar shows the share of its fare entries made with OMNY. Compare the first saved month with your selected month.</p>
+      </div>
+      <div className="fa-highlight"><span>{monthLabel(current.month)} DIFFERENCE</span><strong>{gapText}<small> points</small></strong><small>{gapSize < 0.05 ? 'Almost equal' : selectedGap > 0 ? 'Subway higher' : 'SIR higher'}</small></div>
+    </div>
+    <div className="fa-compare-periods">
+      {[
+        { label: 'FIRST SAVED MONTH', pair: first },
+        { label: 'SELECTED MONTH', pair: current },
+      ].map(({ label, pair }) => <article className="fa-compare-card" key={label}>
+        <span className="fa-detail-eyebrow">{label}</span>
+        <h4>{monthLabel(pair.month)}</h4>
+        {([
+          ['Subway', pair.subway, 'subway'],
+          ['Staten Island Railway', pair.sir, 'sir'],
+        ] as const).map(([name, row, service]) => <div className="fa-compare-row" key={service}>
+          <span>{name}</span>
+          <div className="fa-compare-track" aria-hidden="true"><i className={service} style={{ width: omny(row).toFixed(2) + '%' }}/></div>
+          <strong>{omny(row).toFixed(1)}%</strong>
+        </div>)}
+        <div className="fa-compare-axis"><span>0%</span><span>100% of this service's fare entries</span></div>
+      </article>)}
+    </div>
+    <p className="fa-compare-interpretation">{explanation} These percentages compare payment methods, not the number of riders.</p>
   </section>
 }
 
-export function CategoryAtlas({ rows, service, month, choose }: { rows: CategoryRow[]; service: Service; month: string; choose: (month: string) => void }) {
-  const [selectedCategory, setSelectedCategory] = useState('Fair Fare')
+export function CategoryAtlas({ rows, service, month }: { rows: CategoryRow[]; service: Service; month: string }) {
+  const [selectedCategory, setSelectedCategory] = useState('')
   const history = rows.filter(row => row.service === service).sort((a, b) => a.month.localeCompare(b.month))
   const selected = history.find(row => row.month === month) ?? history.at(-1)
-  const first = history[0]
-  if (!selected || !first) return null
-  const categories = selected.categories.map(item => item.category)
-  const active = categories.includes(selectedCategory) ? selectedCategory : categories[0]
-  const currentValue = selected.categories.find(item => item.category === active)!
-  const firstValue = first.categories.find(item => item.category === active)!
-  const total = currentValue.omnyEntries + currentValue.metrocardEntries
-  return <section className="fare-card fa-category"><div className="fa-heading"><div><span className="fare-eyebrow">03 / FARE CATEGORY ADOPTION</span><h3>Did every fare category change at the same time?</h3><p>Read across a row to follow one category from 2025 to 2026. Select any cell for its exact OMNY and MetroCard entry estimates.</p></div></div>
-    <div className="fa-heat-scroll"><div className="fa-heat"><div className="fa-heat-labels"><span>FARE CATEGORY</span>{history.map(row => <span key={row.month}>{row.month.endsWith('-01') ? row.month.slice(0, 4) : row.month.slice(5)}</span>)}</div>{categories.map(category => <div className="fa-heat-row" key={category}><strong>{category}</strong>{history.map(row => { const item = row.categories.find(value => value.category === category)!; const activeCell = row.month === selected.month && category === active; return <button type="button" key={row.month} className={activeCell ? 'fa-heat-cell selected' : 'fa-heat-cell'} style={{ background: color(item.omnySharePct) }} onClick={() => { setSelectedCategory(category); choose(row.month) }} aria-label={`${category}, ${monthLabel(row.month)}: ${item.omnySharePct.toFixed(1)}% OMNY`} aria-pressed={activeCell} title={`${category} · ${monthLabel(row.month)} · ${item.omnySharePct.toFixed(1)}% OMNY`}/> })}</div>)}</div></div>
-    <div className="fa-category-detail"><div><span className="fa-detail-eyebrow">{active.toUpperCase()} · {monthLabel(selected.month)}</span><strong>{currentValue.omnySharePct.toFixed(1)}% <small>OMNY share</small></strong><p>{formatPoints(currentValue.omnySharePct - firstValue.omnySharePct)} since {monthLabel(first.month)}.</p></div><div className="fa-category-counts"><span><i className="fa-swatch omny"/>OMNY <strong>{count(currentValue.omnyEntries)}</strong></span><span><i className="fa-swatch metro"/>MetroCard <strong>{count(currentValue.metrocardEntries)}</strong></span><small>{count(total)} entries in this category</small></div></div>
-    <p className="fare-caption">Only categories with matching MTA labels are compared. “Other” and MetroCard-only unlimited categories are excluded. The colors show entry shares, not people switching payment methods.</p>
+  if (!selected) return null
+
+  const priorMonth = String(Number(selected.month.slice(0, 4)) - 1) + selected.month.slice(4)
+  const prior = history.find(row => row.month === priorMonth)
+  const priorCategories = new Map(prior?.categories.map(item => [item.category, item]) ?? [])
+  const changes = selected.categories.map(item => {
+    const currentTotal = item.omnyEntries + item.metrocardEntries
+    const earlier = priorCategories.get(item.category)
+    const priorTotal = earlier ? earlier.omnyEntries + earlier.metrocardEntries : 0
+    const changePct = priorTotal ? (currentTotal / priorTotal - 1) * 100 : null
+    return { category: item.category, currentTotal, priorTotal, changePct }
+  }).sort((a, b) => (b.changePct ?? -Infinity) - (a.changePct ?? -Infinity))
+  const active = changes.find(item => item.category === selectedCategory) ?? changes[0]
+  const maxChange = Math.max(1, ...changes.map(item => Math.abs(item.changePct ?? 0)))
+  const signedPct = (value: number) => (value >= 0 ? '+' : '') + value.toFixed(1) + '%'
+  const signedCount = (value: number) => (value >= 0 ? '+' : '−') + count(Math.abs(value))
+
+  return <section className="fare-card fa-category">
+    <div className="fa-heading">
+      <div>
+        <span className="fare-eyebrow">03 / FARE CATEGORY ACTIVITY</span>
+        <h3>Which fare types gained or lost entries from last year?</h3>
+        <p>Compare the same calendar month in two years. Each fare type combines its OMNY and MetroCard entry estimates.</p>
+      </div>
+    </div>
+    {prior ? <>
+      <p className="fa-growth-period">{monthLabel(prior.month)} compared with {monthLabel(selected.month)} · {service === 'subway' ? 'Subway' : 'Staten Island Railway'}</p>
+      <div className="fa-growth-grid" role="group" aria-label="Fare categories by change from the same month last year">
+        {changes.map(item => <button type="button" key={item.category} className={'fa-growth-card' + (active?.category === item.category ? ' selected' : '')} onClick={() => setSelectedCategory(item.category)} aria-pressed={active?.category === item.category}>
+          <span>{item.category}</span>
+          <strong className={(item.changePct ?? 0) < 0 ? 'negative' : 'positive'}>{item.changePct === null ? 'Unavailable' : signedPct(item.changePct)}</strong>
+          <div className="fa-growth-meter" aria-hidden="true"><i className={(item.changePct ?? 0) < 0 ? 'negative' : 'positive'} style={{ width: Math.abs(item.changePct ?? 0) / maxChange * 100 + '%' }}/></div>
+          <small>{count(item.priorTotal)} → {count(item.currentTotal)} entries</small>
+        </button>)}
+      </div>
+      {active && active.changePct !== null && <div className="fa-growth-detail">
+        <span className="fa-detail-eyebrow">{active.category.toUpperCase()} · SAME-MONTH COMPARISON</span>
+        <p>{count(active.priorTotal)} entries in {monthLabel(prior.month)} → <strong>{count(active.currentTotal)}</strong> in {monthLabel(selected.month)}. That is <strong>{signedCount(active.currentTotal - active.priorTotal)} entries</strong> ({signedPct(active.changePct)}).</p>
+      </div>}
+      <p className="fare-caption">Bar length compares percentage changes among these four fare types. These are recorded fare categories, not unique riders or fare revenue. “Other” and MetroCard-only unlimited categories are excluded because their labels are not comparable here.</p>
+    </> : <>
+      <p className="fa-growth-period">A same-month comparison needs the previous year. Select a 2026 month above to compare it with 2025.</p>
+      <div className="fa-growth-grid">{changes.map(item => <div className="fa-growth-card" key={item.category}><span>{item.category}</span><strong>{count(item.currentTotal)}</strong><small>estimated entries in {monthLabel(selected.month)}</small></div>)}</div>
+    </>}
   </section>
 }

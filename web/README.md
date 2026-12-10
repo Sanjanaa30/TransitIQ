@@ -1,6 +1,6 @@
 # TransitIQ website
 
-**Status December 10, 2026:** Built locally and awaiting first deployment.
+**Live website:** [transit-iq-chi.vercel.app](https://transit-iq-chi.vercel.app/). The site was deployed to Vercel on December 10, 2026.
 The React, TypeScript, and Vite site has Home, Ridership, Service alerts,
 Service overview, and Fares pages. See the [root README](../README.md)
 for the whole project and the
