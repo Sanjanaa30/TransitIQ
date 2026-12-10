@@ -1,6 +1,6 @@
 # TransitIQ: reviewed project guide
 
-**As of December 3, 2026.** This guide records what TransitIQ is trying to answer, what source checks established, and what remains on AWS. Monthly and daily ridership are approved in Athena; selected hourly, reliability, occupancy, and reference histories are also loaded. A fixed LIRR fare-table example is approved, while broader railroad fare quotes remain an internal draft. Live feeds are manual snapshots. See [Level 5](Level_5_Operations/README.md) for exact coverage. A source can change after the date it was checked.
+**As of December 5, 2026.** This guide records what TransitIQ is trying to answer, what source checks established, and what remains on AWS. Monthly and daily ridership are approved in Athena; selected hourly, reliability, occupancy, and reference histories are also loaded. A fixed LIRR fare-table example is approved, while broader railroad fare quotes remain an internal draft. Live feeds are manual snapshots. See [Level 5](Level_5_Operations/README.md) for exact coverage. A source can change after the date it was checked.
 
 ## Read in this order
 
@@ -11,6 +11,7 @@
 | 3 | [Cleaning, quality, SQL, and outputs](Level_3_Processing_and_SQL/README.md) | How will raw data become trustworthy answers? | Approved outputs exist for selected families and one fixed LIRR fare example; broader fare quotes remain internal |
 | 4 | [Dashboard questions and visuals](Level_4_Dashboard/README.md) | What will visitors see on each page? | Design planned; website pending |
 | 5 | [Backfill and operations](Level_5_Operations/README.md) | How will we load history, refresh data, and recover? | Selected history loaded; controlled ridership refresh works; live scheduling pending |
+| 7 | [Simple ML summary](Level_7_Forecasting/SIMPLE_SUMMARY.md) · [Detailed notes](Level_7_Forecasting/README.md) | What usage can we predict, and which stations have similar patterns? | CatBoost chosen for the next forecast; 330-station local preview and named usage groups for 316 stations in S3 Gold; dashboard release pending |
 
 ## Source family guide
 

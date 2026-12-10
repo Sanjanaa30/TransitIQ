@@ -1,0 +1,135 @@
+{
+  "status": "experimental_forecast",
+  "target": "SIR 7-Day on-time percentage without boat",
+  "generatedAtEt": "2026-12-08T21:47:58.014794-05:00",
+  "sourceThrough": "2026-10",
+  "sourceRevisionUtc": "2026-11-17T20:23:38+00:00",
+  "sourceUrl": "https://data.ny.gov/resource/fccm-griq.json",
+  "sourceRows": 470,
+  "savedGoldThrough": "2026-09",
+  "savedGoldVersion": "20261126T213031Z-e3b24524",
+  "selectedModel": "sarima",
+  "selectionRule": "Lowest combined one-, two-, and three-month MAE in 2024 validation; 2025 onward held out for review.",
+  "validationPeriod": {
+    "first": "2024-01",
+    "last": "2024-12"
+  },
+  "testPeriod": {
+    "first": "2025-01",
+    "last": "2026-10"
+  },
+  "models": [
+    {
+      "id": "same_month_last_year",
+      "label": "Same month last year",
+      "validation": {
+        "months": 36,
+        "maePoints": 2.067,
+        "rmsePoints": 2.998
+      },
+      "test": {
+        "months": 66,
+        "maePoints": 1.268,
+        "rmsePoints": 1.586
+      },
+      "testByHorizon": {
+        "1": {
+          "months": 22,
+          "maePoints": 1.268,
+          "rmsePoints": 1.586
+        },
+        "2": {
+          "months": 22,
+          "maePoints": 1.268,
+          "rmsePoints": 1.586
+        },
+        "3": {
+          "months": 22,
+          "maePoints": 1.268,
+          "rmsePoints": 1.586
+        }
+      }
+    },
+    {
+      "id": "arima",
+      "label": "ARIMA (1,1,0)",
+      "validation": {
+        "months": 36,
+        "maePoints": 2.979,
+        "rmsePoints": 4.538
+      },
+      "test": {
+        "months": 66,
+        "maePoints": 1.591,
+        "rmsePoints": 2.252
+      },
+      "testByHorizon": {
+        "1": {
+          "months": 22,
+          "maePoints": 1.572,
+          "rmsePoints": 2.226
+        },
+        "2": {
+          "months": 22,
+          "maePoints": 1.669,
+          "rmsePoints": 2.463
+        },
+        "3": {
+          "months": 22,
+          "maePoints": 1.531,
+          "rmsePoints": 2.047
+        }
+      }
+    },
+    {
+      "id": "sarima",
+      "label": "SARIMA (1,0,0) x (1,0,0,12)",
+      "validation": {
+        "months": 36,
+        "maePoints": 1.649,
+        "rmsePoints": 2.574
+      },
+      "test": {
+        "months": 66,
+        "maePoints": 1.287,
+        "rmsePoints": 1.481
+      },
+      "testByHorizon": {
+        "1": {
+          "months": 22,
+          "maePoints": 1.284,
+          "rmsePoints": 1.489
+        },
+        "2": {
+          "months": 22,
+          "maePoints": 1.275,
+          "rmsePoints": 1.444
+        },
+        "3": {
+          "months": 22,
+          "maePoints": 1.304,
+          "rmsePoints": 1.511
+        }
+      }
+    }
+  ],
+  "lastObservedPct": 98.6,
+  "forecasts": [
+    {
+      "month": "2026-11",
+      "horizon": 1,
+      "predictedPct": 95.44
+    },
+    {
+      "month": "2026-12",
+      "horizon": 2,
+      "predictedPct": 97.25
+    },
+    {
+      "month": "2027-01",
+      "horizon": 3,
+      "predictedPct": 96.74
+    }
+  ],
+  "limits": "The last published source month is October 2026. Later months are estimates, including past but unreported months. A prior month's value is assumed available at every historical origin; actual publication delays were not simulated. No prediction interval has been validated. This is a local website export, not an S3 Gold forecast."
+}

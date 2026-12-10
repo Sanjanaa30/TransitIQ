@@ -10,6 +10,7 @@ __pycache__/
 # Website dependencies and build output
 node_modules/
 web/dist/
+.npm-cache/
 
 # Secrets and local settings
 .env

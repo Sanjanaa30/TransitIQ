@@ -1,0 +1,6 @@
+# Extra package for the Level 7 model comparison.
+# Install after requirements-aws.txt in the same virtual environment.
+scikit-learn>=1.7,<2
+python-dateutil>=2.9,<3
+catboost>=1.2,<2
+statsmodels>=0.15,<0.16

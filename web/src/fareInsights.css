@@ -1,0 +1,28 @@
+.fi-trend-card,.fi-gap-card,.fi-categories{margin-top:18px}
+.fi-trend-card .fare-card-head p,.fi-gap-card .fare-card-head p,.fi-categories .fare-card-head p{margin:9px 0 0;color:#5d7b90;font-size:14px;line-height:1.5}
+.fi-trend-readout,.fi-gap-readout{display:flex;flex-direction:column;align-items:flex-end;min-width:190px;gap:4px;padding:8px 0}
+.fi-trend-readout strong,.fi-gap-readout strong{color:#087a9c;font-size:38px;line-height:1;letter-spacing:-.05em}
+.fi-trend-readout span,.fi-gap-readout span{color:#194a69;font-size:13px;font-weight:850}
+.fi-trend-readout small{color:#5e8194;font-size:12px}
+.fi-trend-card .fare-trend{margin-top:20px}
+.fi-trend-card .fare-trend{display:flex;width:100%;max-width:100%;overflow-x:auto;gap:8px;min-height:0;padding-top:4px}
+.fi-trend-card .fare-trend-month{flex:1 0 22px;min-width:22px}
+.fi-trend-card .fare-trend-bar{height:180px}
+.fi-gap-card{background:linear-gradient(110deg,#fff,#f0f8fb)}
+.fi-gap-readout strong{color:#1a658d}
+.fi-gap-chart{margin-top:19px;border:1px solid #d7e8ef;border-radius:11px;background:#fff;padding:13px 15px 0}
+.fi-gap-chart svg{display:block;width:100%;height:auto;min-height:165px}
+.fi-gap-card .fare-caption{margin-bottom:0}
+.fi-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:23px}
+.fi-category-card{min-width:0;padding:17px;border:1px solid #d8e7ee;border-radius:11px;background:#f6fafc}
+.fi-category-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}
+.fi-category-top>strong{font-size:16px;color:#16496b}
+.fi-category-top>span{padding:5px 8px;border-radius:6px;background:#e4f2f5;color:#0d6b83;font-size:12px;font-weight:850;white-space:nowrap}
+.fi-category-bar{display:grid;grid-template-columns:78px minmax(0,1fr) 57px;align-items:center;gap:9px;margin:8px 0;color:#5e7a8d;font-size:12px}
+.fi-category-bar>div{height:12px;border-radius:9px;background:#e2ebef;overflow:hidden}
+.fi-category-bar>div i{display:block;height:100%;background:#9db6c6;border-radius:9px}
+.fi-category-bar.current>div i{background:#087fa5}
+.fi-category-bar.current{color:#124969;font-weight:800}
+.fi-category-bar>strong{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+.fi-categories .fare-caption{margin:18px 0 0}
+@media(max-width:750px){.fi-category-grid{grid-template-columns:1fr}.fi-trend-readout,.fi-gap-readout{align-items:flex-start}.fi-gap-chart{padding:8px 5px 0;overflow-x:auto}.fi-gap-chart svg{min-width:520px}.fi-trend-card .fare-trend-month{flex:0 0 24px}}

@@ -5,16 +5,17 @@ and is never counted. The completed month gets one manifest written last.
 """
 
 import argparse
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 import hashlib
 import json
 import os
+from urllib.parse import urlencode
 
 from botocore.exceptions import ClientError
 
 from src.transitiq.ingestion.hourly_aggregates import (
-    MODES, SUMMARIES, check_summary, collect, publish, revision, source_id_for,
+    MODES, SUMMARIES, check_summary, collect, fetch, publish, revision, source_id_for,
 )
 from src.transitiq.s3_store import put_immutable, read_bytes, s3_client
 
@@ -37,6 +38,22 @@ def month_windows(month: str) -> list[tuple[date, date]]:
 def window_root(source_id: str, first: date, end: date) -> str:
     return (f"bronze/mta/hourly-entries-aggregates/source_id={source_id}/"
             f"start_date={first}/end_exclusive={end}")
+
+
+def latest_source_day(source_id: str, first: date, end: date) -> date | None:
+    """Check the last published hour in this month before copying windows."""
+    query = urlencode({
+        "$select": "max(transit_timestamp) as latest",
+        "$where": (f"transit_timestamp >= '{first}T00:00:00' "
+                   f"AND transit_timestamp < '{end}T00:00:00' "
+                   "AND transit_mode in ('subway','staten_island_railway')"),
+    })
+    body, _ = fetch(f"https://data.ny.gov/resource/{source_id}.json?{query}")
+    rows = json.loads(body)
+    if not isinstance(rows, list) or len(rows) != 1:
+        raise ValueError("Could not determine the latest source hour")
+    latest = rows[0].get("latest")
+    return datetime.fromisoformat(latest).date() if latest else None
 
 
 def saved_window(client, bucket: str, source_id: str, first: date,
@@ -117,6 +134,13 @@ def main() -> None:
     windows = month_windows(args.month)
     source_id = source_id_for(*windows[0])
     current_revision = revision(source_id)
+    if args.upload:
+        last_day = windows[-1][1] - timedelta(days=1)
+        latest = latest_source_day(source_id, windows[0][0], windows[-1][1])
+        if latest is None or latest < last_day:
+            raise SystemExit(f"MTA source currently ends on {latest or 'no date'} "
+                             f"within {args.month}; wait for {last_day} before "
+                             "loading the complete month")
     client = s3_client(args.profile, args.region)
     completed = []
     for first, end in windows:

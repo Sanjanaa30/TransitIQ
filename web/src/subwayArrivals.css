@@ -1,0 +1,35 @@
+.subway-arrivals{margin:0 0 30px;padding:28px;border:1px solid #c9deeb;border-radius:16px;background:linear-gradient(135deg,#fff 52%,#eef7fc);box-shadow:0 12px 32px #143d5c10}
+.arrival-heading{display:flex;align-items:start;justify-content:space-between;gap:16px}
+.arrival-heading h2{margin:7px 0;color:#143e5d;font-size:clamp(27px,3vw,37px);letter-spacing:-1px}
+.arrival-heading p{margin:0;color:#526f82;font-size:15px;line-height:1.5}
+.arrival-source{display:inline-flex;align-items:center;gap:7px;flex:none;padding:8px 10px;border:1px solid #bfd8e7;border-radius:8px;color:#23627e;background:#eef7fc;font-size:12px;font-weight:800}
+.arrival-picker{position:relative;max-width:550px;margin-top:22px}
+.arrival-picker label{display:flex;align-items:center;gap:9px;padding:11px 13px;border:1px solid #b9d5e5;border-radius:9px;background:#fff;color:#416c83}
+.arrival-picker input{width:100%;border:0;outline:0;background:transparent;color:#173e5d;font:inherit}
+.arrival-picker label:focus-within{outline:3px solid #9bc9e7}
+.arrival-suggestions{position:absolute;z-index:8;top:50px;left:0;right:0;max-height:300px;overflow:auto;border:1px solid #b9d5e5;border-radius:9px;background:#fff;box-shadow:0 14px 30px #143d5c26}
+.arrival-suggestions button{display:flex;justify-content:space-between;gap:12px;width:100%;padding:11px 13px;border:0;border-bottom:1px solid #e6eef3;background:#fff;color:#1d4b69;text-align:left}
+.arrival-suggestions button:hover{background:#edf7fc}
+.arrival-suggestions small{color:#638092}
+.arrival-suggestions p{margin:0;padding:12px;color:#638092}
+.arrival-station{display:flex;align-items:center;gap:9px;margin:18px 0 10px;color:#124c75}
+.arrival-station strong{font-size:17px}
+.arrival-station small{margin-left:auto;color:#658093}
+.arrival-state{display:flex;align-items:center;gap:9px;margin-top:19px;padding:20px;border:1px solid #cfdfeb;border-radius:10px;background:#f4f9fc;color:#526f82}
+.arrival-unavailable{background:#fff7e9;border-color:#ead5a8;color:#805b1f}
+.arrival-freshness{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:17px 0 13px;color:#276a59;font-size:12px;font-weight:750}
+.arrival-freshness span{color:#9a6417}
+.arrival-directions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.arrival-direction{min-width:0;padding:17px 18px;border:1px solid #d6e6ef;border-radius:12px;background:#fff}
+.arrival-direction h3{margin:0 0 10px;color:#153e5e;font-size:17px}
+.arrival-direction ul{list-style:none;margin:0;padding:0}
+.arrival-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid #e7eff4}
+.arrival-route{display:grid;place-items:center;flex:none;min-width:34px;height:34px;padding:0 5px;border-radius:50%;font-size:13px;font-weight:900}
+.arrival-detail{display:flex;flex-direction:column;min-width:0;gap:3px}
+.arrival-detail strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#1c4763;font-size:14px}
+.arrival-detail small{color:#698394;font-size:11px;line-height:1.4}
+.arrival-minutes{margin-left:auto;flex:none;color:#0b5d91;font-size:17px}
+.arrival-none{padding:12px 0;color:#648092;font-size:13px}
+.arrival-note{margin:18px 0 0;color:#607b8b;font-size:12px;line-height:1.55}
+.arrival-note a{color:#075f9a;font-weight:800;text-decoration:underline}
+@media(max-width:700px){.subway-arrivals{padding:20px}.arrival-heading{flex-direction:column}.arrival-directions{grid-template-columns:1fr}.arrival-station{flex-wrap:wrap}.arrival-station small{width:100%;margin-left:29px}.arrival-suggestions small{display:none}}

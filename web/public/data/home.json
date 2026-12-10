@@ -1,0 +1,31 @@
+{
+  "status": "approved",
+  "monthly": {
+    "coverageStart": "2019-01",
+    "coverageEnd": "2026-09",
+    "sourceRevisionUtc": "2026-11-16T22:12:48+00:00",
+    "sourceUrl": "https://data.ny.gov/resource/xfre-bxip.json",
+    "services": {
+      "Subway": {
+        "month": "2026-09",
+        "estimate": 110253498.0
+      },
+      "SIR": {
+        "month": "2026-09",
+        "estimate": 206774.0
+      },
+      "LIRR": {
+        "month": "2026-09",
+        "estimate": 7659638.0
+      },
+      "MNR": {
+        "month": "2026-09",
+        "estimate": 6350261.449999999
+      }
+    }
+  },
+  "alerts": {
+    "state": "unavailable",
+    "capturedAtUtc": null
+  }
+}

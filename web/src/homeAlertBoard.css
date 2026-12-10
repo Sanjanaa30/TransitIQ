@@ -1,0 +1,19 @@
+.home-alert-board{display:flex;align-items:center;gap:17px;max-width:1320px;min-height:66px;margin:14px auto 0;padding:10px 18px;border:1px solid #d6e4ec;border-radius:10px;background:#f9fcfe;color:#244b65}
+.home-board-label{display:inline-flex;align-items:center;gap:8px;flex:none;color:#315e78;font-size:12px;font-weight:850;white-space:nowrap}
+.home-board-pulse{width:7px;height:7px;border-radius:50%;background:#29a774}
+.home-board-message{display:flex;align-items:center;gap:12px;min-width:0;flex:1;animation:board-appear .25s ease}
+.home-board-service{flex:none;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#126592;font-size:12px;font-weight:800}
+.home-board-headline{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#294c63;font-size:14px;line-height:1.4}
+.home-board-headline:hover{text-decoration:underline}
+.home-board-empty{min-width:0;flex:1;color:#6a8190;font-size:14px}
+.home-board-controls{display:flex;align-items:center;gap:3px;flex:none}
+.home-board-count{min-width:39px;color:#708b9c;font-size:11px;font-weight:750;white-space:nowrap}
+.home-board-controls button{display:grid;place-items:center;width:27px;height:27px;border:0;border-radius:6px;background:transparent;color:#54788f}
+.home-board-controls button:hover{background:#e7f1f6;color:#0e5b89}
+.home-board-all{display:inline-flex;align-items:center;gap:5px;flex:none;padding-left:13px;border-left:1px solid #dbe7ee;color:#145f8b;font-size:12px;font-weight:800;white-space:nowrap}
+.home-board-all:hover{text-decoration:underline}
+@keyframes board-appear{from{opacity:.2}to{opacity:1}}
+@media(max-width:1370px){.home-alert-board{margin-left:24px;margin-right:24px}}
+@media(max-width:920px){.home-alert-board{flex-wrap:wrap;gap:7px 13px}.home-board-message{order:3;flex-basis:100%}.home-board-controls{margin-left:auto}.home-board-all{padding-left:10px}}
+@media(max-width:600px){.home-alert-board{margin:12px 16px 0;padding:11px 13px}.home-board-message{display:block}.home-board-service{display:block;max-width:100%;margin-bottom:3px}.home-board-headline{font-size:13px}.home-board-controls button{width:25px;height:25px}.home-board-all{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.home-board-message{animation:none}}
