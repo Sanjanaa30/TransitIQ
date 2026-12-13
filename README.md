@@ -50,7 +50,7 @@ The four data layers have distinct roles:
 | Station references | Subway/SIR station reference data powers names, routes, search, and map pins. A station complex can serve multiple lines; complex entries cannot be split by line from this source. |
 | Subway forecast ML | Historical CatBoost testing had 12.78% weighted absolute percentage error versus 13.54% for a simple baseline across 3,046,012 matched test hours. A 330-complex CatBoost preview is a dated local demonstration, not a live published forecast. |
 | Station grouping ML | Two historical usage-pattern groups for 316 eligible Subway complexes were checked and saved. Grouping describes hourly shape, not station size or future ridership. |
-| AI assistant | Planned to answer from approved Gold results and cited source material. It is not part of the current website. |
+| AI assistant | A local, bounded monthly-ridership Bedrock experiment reads the approved website export. It is not part of the current website. |
 | Deployment and schedules | The website is deployed on Vercel. Regular alert/arrival and forecast publication schedules are not enabled. |
 
 These are the latest **recorded checks**, not a claim that source files or live feeds are current today. Exact versions, coverage, limitations, and refresh procedures live in [Docs_Finalized](Docs_Finalized/README.md).
